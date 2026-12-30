@@ -104,12 +104,12 @@ async function loadChapter() {
   const book = books.find(b => b.id === els.book.value);
   const chapterNumber = Number(els.chapter.value);
   if (!translation || !book || !chapterNumber) return;
-  const version = ++requestVersion;
+  const version = ++readerRequestVersion;
   els.chapterContent.replaceChildren();
   setStatus(els.readerStatus, "Opening chapter…");
   try {
     const data = await fetchJSON(`${API}/${encodeURIComponent(translation)}/${encodeURIComponent(book.id)}/${chapterNumber}.simple.json`);
-    if (version !== requestVersion) return;
+    if (version !== readerRequestVersion) return;
     currentVerses = (data.chapter?.content || []).filter(item => item.type === "verse").map(v => ({
       number: v.number, text: v.text || ""
     }));
@@ -179,7 +179,7 @@ async function getDailyVerse() {
     const book = availableBooks[seed % availableBooks.length];
     const chapterNumber = (Math.floor(seed / 97) % book.numberOfChapters) + 1;
     const chapterData = await fetchJSON(`${API}/${encodeURIComponent(translation)}/${encodeURIComponent(book.id)}/${chapterNumber}.simple.json`);
-    if (version !== requestVersion) return;
+    if (version !== dailyRequestVersion) return;
     const verses = (chapterData.chapter?.content || []).filter(v => v.type === "verse" && v.text);
     if (!verses.length) throw new Error("No verse text found.");
     const verse = verses[Math.floor(seed / 7919) % verses.length];
