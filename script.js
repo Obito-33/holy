@@ -21,7 +21,8 @@ let dailyVerseText = "";
 let speechChunks = [];
 let speechIndex = 0;
 let explanationMode = "modern";
-let requestVersion = 0;
+let readerRequestVersion = 0;
+let dailyRequestVersion = 0;
 
 const today = new Date();
 els.date.value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
@@ -83,13 +84,13 @@ function populateTranslations(preferredId) {
 async function loadBooks() {
   const translation = els.translation.value;
   if (!translation) return;
-  const version = ++requestVersion;
+  const version = ++readerRequestVersion;
   els.book.disabled = true;
   els.chapter.disabled = true;
   setStatus(els.readerStatus, "Loading books…");
   try {
     const data = await fetchJSON(`${API}/${encodeURIComponent(translation)}/books.json`);
-    if (version !== requestVersion) return;
+    if (version !== readerRequestVersion) return;
     books = data.books || [];
     setOptions(els.book, books, b => b.name || b.commonName || b.id, "Choose a book");
     els.book.disabled = false;
@@ -166,7 +167,7 @@ async function getDailyVerse() {
     setStatus(els.status, "Please choose a date.", true);
     return;
   }
-  const version = ++requestVersion;
+  const version = ++dailyRequestVersion;
   setStatus(els.status, "Finding a verse for you…");
   els.dailyResult.hidden = true;
   try {
